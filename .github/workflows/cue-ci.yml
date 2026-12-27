@@ -1,0 +1,29 @@
+name: ATL tests
+
+on:
+  push:
+    branches:
+      - ci/cue-blank-lines
+
+permissions:
+  contents: read
+
+env:
+  TEST_SHA: ccfb52947d78dab4258d8a9f10b804096c37f123
+
+jobs:
+  test:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TEST_SHA }}
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Test
+        shell: pwsh
+        run: |
+          if ((git rev-parse HEAD) -ne $env:TEST_SHA) { throw "Unexpected commit" }
+          dotnet test ATL.unit-test/ATL.unit-test.csproj --logger "console;verbosity=normal"
